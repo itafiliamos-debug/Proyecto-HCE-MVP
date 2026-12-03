@@ -1,68 +1,41 @@
-
 # Plataforma HCE - MVP
 
-## Historia Clínica Electrónica Interoperable
-### Con Chatbot Predictivo
+## Descripción
+Prototipo académico de una Plataforma de Historia Clínica Electrónica Interoperable con Chatbot Predictivo.
 
-Proyecto académico orientado al desarrollo de un
-prototipo de Historia Clínica Electrónica que integra:
+El proyecto busca apoyar el seguimiento de pacientes de comunidades rurales mediante la captura, organización y visualización de información clínica.
 
-- Captura de información clínica mediante chatbot.
-- Comunicación IoT mediante simulación LoRa.
-- Procesamiento de información y generación de alertas.
+## Módulo individual
+Visualización y Seguridad - Dashboard Médico.
+
+## Funcionalidades
+- Acceso de demostración al Dashboard Médico.
+- Consulta de pacientes.
 - Visualización de información clínica.
+- Centro de alertas.
+- Historial clínico ilustrativo.
+- Registro de actividad.
+- Consulta de permisos de demostración.
 
 ## Tecnologías
-
-- Python 3.11+
+- Python
 - Streamlit
-- SQLite
 - Pandas
-- GitHub
+- Plotly
 
-## Instalación
+## Ejecución
+Instalar las dependencias:
 
-1. Clonar el repositorio.
-2. Crear un entorno virtual.
-3. Instalar las dependencias.
-4. Ejecutar Streamlit.
+pip install -r requirements.txt
 
-## Comandos
+Iniciar la aplicación:
 
-```bash
-python -m venv .venv
-```
+streamlit run app.py
 
-Windows PowerShell:
+## Acceso de demostración
+Usuario: medico@demo.com
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+Contraseña: 123456
 
-Instalar dependencias:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Ejecutar:
-
-```bash
-python -m streamlit run app.py
-```
-
-## Estructura
-
-- modulo_captura: chatbot.
-- modulo_comunicacion: comunicación LoRa.
-- modulo_procesamiento: IA, alertas y SQLite.
-- modulo_visualizacion: dashboard y seguridad.
-
-## Estado
-
-MVP - Fase de cimentación y arquitectura.
-
-## Importante
-
-Utilizar exclusivamente datos ficticios en las pruebas
-y demostraciones del proyecto.
+## Nota
+Los datos utilizados son simulados y el proyecto corresponde a un prototipo académico. No está destinado a almacenar ni gestionar historias clínicas reales.

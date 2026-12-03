@@ -1,12 +1,12 @@
-
 import streamlit as st
 
+from src.visualizacion.dashboard import render_dashboard
+
+
 # ==========================================
-# PLATAFORMA DE HISTORIA CLÍNICA ELECTRÓNICA
-# MVP - Versión inicial
+# CONFIGURACION DE LA PLATAFORMA
 # ==========================================
 
-# Configuración general de la aplicación
 st.set_page_config(
     page_title="Plataforma HCE - MVP",
     page_icon="🏥",
@@ -15,9 +15,12 @@ st.set_page_config(
 )
 
 
+# ==========================================
+# PANTALLA PRINCIPAL
+# ==========================================
+
 def main():
 
-    # Encabezado principal
     st.title("🏥 Plataforma HCE - MVP")
 
     st.subheader(
@@ -25,19 +28,14 @@ def main():
         "con Chatbot Predictivo"
     )
 
+    st.write(
+        "Plataforma académica para apoyar el seguimiento "
+        "de pacientes de comunidades rurales mediante "
+        "información simulada."
+    )
+
     st.divider()
 
-    # Presentación
-    st.markdown("""
-    Bienvenido a la plataforma de Historia Clínica Electrónica.
-
-    Este proyecto busca desarrollar un prototipo funcional que
-    permita centralizar información clínica, integrar datos
-    provenientes de dispositivos simulados y generar alertas
-    mediante herramientas de procesamiento inteligente.
-    """)
-
-    # Navegación inicial
     st.sidebar.title("Menú principal")
 
     opcion = st.sidebar.selectbox(
@@ -51,30 +49,59 @@ def main():
         ]
     )
 
-    # Contenido según la opción seleccionada
     if opcion == "Inicio":
-        st.info("Seleccione un módulo en el menú lateral para comenzar.")
+
+        st.header("Bienvenido a la plataforma")
+
+        st.info(
+            "Seleccione un módulo en el menú de la izquierda."
+        )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.subheader("📝 Captura de información")
+            st.write("Registro de información de pacientes.")
+
+            st.subheader("📡 Comunicación IoT")
+            st.write("Conexión con dispositivos simulados.")
+
+        with col2:
+            st.subheader("🧠 Procesamiento y alertas")
+            st.write("Organización de los datos y alertas.")
+
+            st.subheader("🩺 Visualización clínica")
+            st.write("Consulta del Dashboard Médico.")
 
     elif opcion == "Captura de información":
-        st.warning("Módulo de chatbot: pendiente de integración.")
+
+        st.header("📝 Captura de información")
+        st.info("Este módulo está pendiente de integración.")
 
     elif opcion == "Comunicación IoT":
-        st.warning("Módulo de comunicación LoRa: pendiente de integración.")
+
+        st.header("📡 Comunicación IoT")
+        st.info("El módulo de comunicación LoRa está pendiente.")
 
     elif opcion == "Procesamiento y alertas":
-        st.warning("Módulo de procesamiento: pendiente de integración.")
+
+        st.header("🧠 Procesamiento y alertas")
+        st.info("Este módulo está pendiente de integración.")
 
     elif opcion == "Visualización clínica":
-        st.warning("Módulo de visualización: pendiente de integración.")
+
+        render_dashboard()
 
     st.divider()
 
-    # Pie de página
     st.caption(
-        "Proyecto académico | Plataforma HCE Interoperable | "
-        "MVP - Versión 0.1"
+        "Proyecto académico | Plataforma HCE Interoperable | MVP - Versión 0.1"
     )
 
+
+# ==========================================
+# EJECUTAR LA PLATAFORMA
+# ==========================================
 
 if __name__ == "__main__":
     main()
