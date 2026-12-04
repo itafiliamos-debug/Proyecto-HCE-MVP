@@ -31,3 +31,17 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+
+# Bases de datos locales
+*.db
+
+# Archivos comprimidos de trabajo
+*.7z
+*.zip
+
+# Datos generados por el simulador LoRa
+/datos_recibidos.json
+# Registros locales generados por la aplicación
+/data/registros_chatbot.json
+/data/resultados_procesamiento.json
+/src/chatbot/datos/registros_hce.json
