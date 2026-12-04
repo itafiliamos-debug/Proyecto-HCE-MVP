@@ -23,12 +23,6 @@ def render_chatbot_com():
 
     conversacion.inicializar_estado()
 
-    # Botón para iniciar un registro nuevo.
-    col_izq, col_der = st.columns([4, 1])
-    with col_der:
-        if st.button("🔄 Nuevo registro"):
-            conversacion.reiniciar_registro()
-            st.rerun()
 
     # Renderizar el historial de mensajes (roles estándar de Streamlit:
     # "user" para el paciente y "assistant" para el bot).
@@ -47,3 +41,10 @@ def render_chatbot_com():
         st.info("✅ Registro finalizado. Pulsa 'Nuevo registro' para capturar otro paciente.")
         with st.expander("🗄️ Ver mediciones registradas en la base de datos HCE"):
             st.dataframe(cargar_registros(), use_container_width=True, hide_index=True)
+
+    # Botón para iniciar un registro nuevo.
+    col_izq, col_der = st.columns([4, 1])
+    with col_der:
+        if st.button("🔄 Nuevo registro"):
+            conversacion.reiniciar_registro()
+            st.rerun()

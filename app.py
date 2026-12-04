@@ -7,6 +7,7 @@ import streamlit as st
 
 from src.ui.estilos import aplicar_estilos_generales
 from src.ui.layout import render_layout
+from src.ui.login import render_login
 
 # ==========================================
 # IMPORTACIÓN DE MÓDULOS
@@ -132,7 +133,12 @@ def render_inicio():
 
 def main():
     inicializar_bd()
+
     aplicar_estilos_generales()
+
+    if not st.session_state.get("autenticado", False):
+        render_login()
+        return
 
     opcion = render_layout()
 
