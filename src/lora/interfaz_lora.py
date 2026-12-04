@@ -5,17 +5,11 @@ Panel visual de comunicación IoT - LoRa
 Proyecto HCE MVP
 """
 
-import json
-from pathlib import Path
-import textwrap
 import pandas as pd
 import streamlit as st
 
 from src.lora.simulador_lora import main as ejecutar_simulacion
-
-
-ROOT = Path(__file__).resolve().parents[2]
-ARCHIVO_DATOS = ROOT / "datos_recibidos.json"
+from src.persistencia.transmisiones import listar_transmisiones
 
 
 # --------------------------------------------------
@@ -133,18 +127,8 @@ def aplicar_estilos():
 # --------------------------------------------------
 
 def cargar_datos():
-
-    if not ARCHIVO_DATOS.exists():
-        return []
-
-    try:
-        with open(ARCHIVO_DATOS, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-
-        return datos if isinstance(datos, list) else []
-
-    except (json.JSONDecodeError, OSError):
-        return []
+    """Consulta los paquetes recibidos desde la base de datos SQLite HCE."""
+    return listar_transmisiones(solo_recibidos=True)
 
 
 # --------------------------------------------------
@@ -352,6 +336,7 @@ def mostrar_paquetes(datos, resumen):
     columnas = [
         "id_paquete",
         "id_paciente",
+        "nombre_paciente",
         "sistolica",
         "diastolica",
         "timestamp_recepcion",
