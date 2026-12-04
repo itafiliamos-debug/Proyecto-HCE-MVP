@@ -1,32 +1,25 @@
 """
 src/ui/login.py
-Pantalla de acceso independiente para la Plataforma HCE MVP.
+Pantalla de acceso independiente conectada a SQLite con verificación PBKDF2-HMAC-SHA256.
 """
 
 import textwrap
+import time
 import streamlit as st
 
-USUARIOS_DEMO = {
-    "medico@hce.edu.co": {
-        "clave": "123456",
-        "nombre": "Dr. Andrés Martínez",
-        "rol": "Medicina",
-    },
-    "enfermeria@hce.edu.co": {
-        "clave": "123456",
-        "nombre": "Enf. Laura Gómez",
-        "rol": "Enfermería",
-    },
-    "admin@hce.edu.co": {
-        "clave": "123456",
-        "nombre": "Coordinación HCE",
-        "rol": "Administración",
-    },
-}
+from src.persistencia.usuarios import (
+    asegurar_usuarios_iniciales,
+    autenticar_usuario,
+)
+
+MAX_INTENTOS = 5
+SEGUNDOS_BLOQUEO = 30
 
 
 def render_login() -> None:
     """Renderiza la pantalla de inicio de sesión limpia antes de entrar a app.py."""
+    asegurar_usuarios_iniciales()
+
     st.markdown(
         """
         <style>
@@ -36,6 +29,11 @@ def render_login() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+    if "login_intentos_fallidos" not in st.session_state:
+        st.session_state["login_intentos_fallidos"] = 0
+    if "login_bloqueado_hasta" not in st.session_state:
+        st.session_state["login_bloqueado_hasta"] = 0.0
 
     st.markdown("<br>", unsafe_allow_html=True)
     _, centro, _ = st.columns([1.1, 1.8, 1.1])
@@ -65,7 +63,18 @@ def render_login() -> None:
 
         with st.container(border=True):
             st.subheader("🔐 Inicio de sesión")
-            st.caption("Ingresa tus credenciales institucionales para acceder al sistema.")
+            st.caption(
+                "Autenticación respaldada en SQLite con cifrado PBKDF2-HMAC-SHA256."
+            )
+
+            ahora = time.time()
+            restante = int(st.session_state["login_bloqueado_hasta"] - ahora)
+
+            if restante > 0:
+                st.error(
+                    f"Demasiados intentos fallidos. Intenta nuevamente en {restante} segundos."
+                )
+                return
 
             with st.form("form_login_hce"):
                 correo = st.text_input(
@@ -84,26 +93,39 @@ def render_login() -> None:
                 )
 
             if ingresar:
-                correo_limpio = correo.strip().lower()
-                usuario = USUARIOS_DEMO.get(correo_limpio)
+                usuario = autenticar_usuario(correo, clave)
 
-                if usuario and usuario["clave"] == clave:
+                if usuario:
+                    st.session_state["login_intentos_fallidos"] = 0
+                    st.session_state["login_bloqueado_hasta"] = 0.0
                     st.session_state["autenticado"] = True
-                    st.session_state["usuario_actual"] = {
-                        "correo": correo_limpio,
-                        "nombre": usuario["nombre"],
-                        "rol": usuario["rol"],
-                    }
+                    st.session_state["usuario_actual"] = usuario
                     st.rerun()
                 else:
-                    st.error("Correo o contraseña incorrectos. Verifica los datos de acceso.")
+                    st.session_state["login_intentos_fallidos"] += 1
+                    intentos = st.session_state["login_intentos_fallidos"]
+
+                    if intentos >= MAX_INTENTOS:
+                        st.session_state["login_bloqueado_hasta"] = (
+                            time.time() + SEGUNDOS_BLOQUEO
+                        )
+                        st.session_state["login_intentos_fallidos"] = 0
+                        st.error(
+                            f"Acceso bloqueado temporalmente por {SEGUNDOS_BLOQUEO} segundos "
+                            "tras múltiples intentos fallidos."
+                        )
+                    else:
+                        st.error(
+                            f"Credenciales inválidas (intento {intentos} de {MAX_INTENTOS})."
+                        )
 
             st.info(
-                "**Credenciales de demostración:**\n\n"
-                "• **Médico:** `medico@hce.edu.co` | Clave: `123456`\n"
-                "• **Enfermería:** `enfermeria@hce.edu.co` | Clave: `123456`"
+                "**Usuarios iniciales de prueba (clave `123456`):**\n\n"
+                "• **Medicina:** `medico@hce.edu.co`\n"
+                "• **Enfermería:** `enfermeria@hce.edu.co`\n"
+                "• **Administración:** `admin@hce.edu.co`"
             )
 
         st.caption(
-            "Prototipo académico · Todos los datos clínicos y de pacientes son ficticios."
+            "Prototipo académico · Contraseñas protegidas con sal aleatoria y hash SHA-256."
         )

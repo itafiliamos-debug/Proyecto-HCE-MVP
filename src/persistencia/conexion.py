@@ -104,4 +104,19 @@ def inicializar_bd():
 
             CREATE INDEX IF NOT EXISTS idx_alertas_estado
             ON alertas(estado);
+
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id_usuario TEXT PRIMARY KEY,
+                correo TEXT NOT NULL UNIQUE,
+                nombre TEXT NOT NULL,
+                rol TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                salt TEXT NOT NULL,
+                fecha_creacion TEXT NOT NULL,
+                ultimo_acceso TEXT,
+                activo INTEGER NOT NULL DEFAULT 1
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_usuarios_correo
+            ON usuarios(correo);
         """)

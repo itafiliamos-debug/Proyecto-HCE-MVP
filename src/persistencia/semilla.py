@@ -6,6 +6,7 @@ Ejecución desde la raíz del proyecto:
 
 from src.persistencia.conexion import inicializar_bd, obtener_conexion
 from src.persistencia.pacientes import normalizar_nombre
+from src.persistencia.usuarios import asegurar_usuarios_iniciales
 
 PACIENTES_INICIALES = [
     ("PAC-001", "María Fernanda Gómez"),
@@ -57,5 +58,9 @@ def cargar_pacientes_iniciales() -> int:
 
 
 if __name__ == "__main__":
-    nuevos = cargar_pacientes_iniciales()
-    print(f"Base de datos lista. Pacientes nuevos insertados: {nuevos} (total base: 20).")
+    nuevos_pac = cargar_pacientes_iniciales()
+    nuevos_usr = asegurar_usuarios_iniciales()
+    print(
+        f"Base de datos lista. Pacientes nuevos: {nuevos_pac} (total base: 20) | "
+        f"Usuarios nuevos encriptados: {nuevos_usr} (total base: 3)."
+    )

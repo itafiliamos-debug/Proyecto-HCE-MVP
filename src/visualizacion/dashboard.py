@@ -17,6 +17,11 @@ import streamlit as st
 from src.persistencia.alertas import listar_alertas
 from src.persistencia.pacientes import listar_pacientes
 from src.persistencia.transmisiones import listar_transmisiones
+from src.persistencia.usuarios import (
+    ROLES_VALIDOS,
+    listar_usuarios,
+    registrar_usuario,
+)
 from src.procesamiento.procesamiento import (
     cargar_resultados,
     ejecutar_procesamiento,
@@ -24,23 +29,39 @@ from src.procesamiento.procesamiento import (
 
 
 def _tarjeta_kpi(titulo: str, valor: str | int, subtitulo: str, color_borde: str) -> None:
-    """Renderiza una tarjeta KPI con borde lateral de color."""
+    """Renderiza una tarjeta KPI uniforme con borde lateral de color y tamaño adaptable."""
+    texto_valor = str(valor)
+    tamano_fuente = "17px" if len(texto_valor) > 12 else "25px"
+
     st.html(
         textwrap.dedent(f"""
             <div style="
                 background: #FFFFFF;
-                padding: 16px 18px;
+                padding: 15px 16px;
                 border-radius: 14px;
                 border: 1px solid #E1EAF0;
                 border-left: 6px solid {color_borde};
                 box-shadow: 0 4px 12px rgba(16, 43, 64, 0.06);
                 margin-bottom: 10px;
+                min-height: 126px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-sizing: border-box;
             ">
                 <div style="color: #64748B; font-size: 12px; font-weight: 600;">
                     {titulo}
                 </div>
-                <div style="color: #102B40; font-size: 28px; font-weight: 700; margin: 4px 0;">
-                    {valor}
+                <div style="
+                    color: #102B40;
+                    font-size: {tamano_fuente};
+                    font-weight: 700;
+                    line-height: 1.25;
+                    margin: 6px 0;
+                    overflow-wrap: break-word;
+                    word-break: break-word;
+                ">
+                    {texto_valor}
                 </div>
                 <div style="color: #64748B; font-size: 11px;">
                     {subtitulo}
@@ -328,13 +349,15 @@ def _tab_ficha_paciente(df: pd.DataFrame) -> None:
 
     ultima = historial.iloc[0]
     estado = ultima["estado_revision"]
-    color_estado = (
-        "#DC2626"
-        if estado == "EMERGENCIA_ATENDIDA"
-        else "#D97706"
-        if estado == "PRECAUCION_ATENDIDA"
-        else "#0B9878"
-    )
+    if estado == "EMERGENCIA_ATENDIDA":
+        color_estado = "#DC2626"
+        etiqueta_estado = "🔴 Emergencia atendida"
+    elif estado == "PRECAUCION_ATENDIDA":
+        color_estado = "#D97706"
+        etiqueta_estado = "🟡 Precaución atendida"
+    else:
+        color_estado = "#0B9878"
+        etiqueta_estado = "🟢 Normal"
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -347,7 +370,7 @@ def _tab_ficha_paciente(df: pd.DataFrame) -> None:
     with c2:
         _tarjeta_kpi(
             "Clasificación actual",
-            estado,
+            etiqueta_estado,
             "Semáforo HCE",
             color_estado,
         )
@@ -397,7 +420,7 @@ def _tab_ficha_paciente(df: pd.DataFrame) -> None:
 # ==========================================
 
 def _tab_seguridad() -> None:
-    st.markdown("#### Controles de seguridad e interoperabilidad previstos")
+    st.markdown("#### Controles de seguridad y gestión de usuarios en SQLite")
     usuario = st.session_state.get("usuario_actual", {})
     st.success(
         f"Sesión activa: **{usuario.get('nombre', 'Usuario')}** "
@@ -406,45 +429,59 @@ def _tab_seguridad() -> None:
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        _tarjeta_kpi("Autenticación", "OAuth 2.0", "Control de acceso", "#2563EB")
+        _tarjeta_kpi("Hash de claves", "PBKDF2-SHA256", "310.000 iteraciones + Sal", "#0B9878")
     with c2:
-        _tarjeta_kpi("Verificación", "MFA", "Doble factor previsto", "#0B9878")
+        _tarjeta_kpi("Comparación", "Constant-Time", "Protección timing attack", "#2563EB")
     with c3:
-        _tarjeta_kpi("Cifrado", "AES-256 / TLS", "Protección de datos", "#DC2626")
+        _tarjeta_kpi("Fuerza bruta", "Bloqueo 30s", "Máx. 5 intentos fallidos", "#DC2626")
     with c4:
-        _tarjeta_kpi("Estándar", "HL7 FHIR", "Interoperabilidad HCE", "#D97706")
+        _tarjeta_kpi("Estándar HCE", "HL7 FHIR", "Interoperabilidad prevista", "#D97706")
 
-    st.markdown("#### Matriz de perfiles y permisos contemplados")
-    perfiles = pd.DataFrame(
-        [
-            {
-                "Perfil": "Administración",
-                "Módulos autorizados": "Gestión de usuarios, auditoría y configuración global",
-                "Nivel de acceso": "Total / Gobernanza",
-            },
-            {
-                "Perfil": "Medicina",
-                "Módulos autorizados": "Captura, Procesamiento y alertas, Visualización clínica",
-                "Nivel de acceso": "Lectura, valoración y seguimiento",
-            },
-            {
-                "Perfil": "Enfermería",
-                "Módulos autorizados": "Captura de signos vitales, Monitoreo IoT y Alertas",
-                "Nivel de acceso": "Registro y triaje inicial",
-            },
-            {
-                "Perfil": "Soporte Técnico IoT",
-                "Módulos autorizados": "Comunicación LoRa, telemetría y estado de paquetes",
-                "Nivel de acceso": "Operación de nodos y red",
-            },
-        ]
-    )
-    st.dataframe(perfiles, use_container_width=True, hide_index=True)
-    st.info(
-        "Nota arquitectónica: la base de datos central `data/hce.db` (SQLite) garantiza "
-        "integridad referencial mediante claves foráneas (`PRAGMA foreign_keys = ON`) "
-        "y trazabilidad por `id_paciente` e `id_registro`."
-    )
+    st.markdown("#### Usuarios registrados en la base de datos (`data/hce.db`)")
+    usuarios_bd = listar_usuarios()
+    if usuarios_bd:
+        df_usr = pd.DataFrame(usuarios_bd)
+        df_usr["ultimo_acceso"] = df_usr["ultimo_acceso"].fillna("Sin ingresos aún")
+        st.dataframe(
+            df_usr[["id_usuario", "nombre", "correo", "rol", "fecha_creacion", "ultimo_acceso"]],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+    if usuario.get("rol") == "Administración":
+        st.divider()
+        st.markdown("#### Registrar nuevo usuario autorizado")
+        with st.form("form_nuevo_usuario_hce"):
+            u1, u2 = st.columns(2)
+            nuevo_nombre = u1.text_input("Nombre completo", placeholder="Dra. Sofía Herrera")
+            nuevo_correo = u2.text_input("Correo institucional", placeholder="sofia@hce.edu.co")
+
+            u3, u4 = st.columns(2)
+            nuevo_rol = u3.selectbox("Perfil / Rol", options=list(ROLES_VALIDOS))
+            nueva_clave = u4.text_input("Contraseña inicial (mín. 6 caracteres)", type="password")
+
+            crear_usr = st.form_submit_button("Crear usuario encriptado", type="primary")
+
+        if crear_usr:
+            try:
+                creado = registrar_usuario(
+                    correo=nuevo_correo,
+                    nombre=nuevo_nombre,
+                    rol=nuevo_rol,
+                    password=nueva_clave,
+                )
+                st.success(
+                    f"Usuario **{creado['nombre']}** ({creado['correo']}) registrado en SQLite "
+                    "con contraseña encriptada."
+                )
+                st.rerun()
+            except ValueError as err:
+                st.error(str(err))
+    else:
+        st.info(
+            "Inicia sesión con el perfil **Administración** (`admin@hce.edu.co`) "
+            "para habilitar el registro de nuevos usuarios."
+        )
 
 
 # ==========================================
