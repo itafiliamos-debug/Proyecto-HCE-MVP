@@ -17,7 +17,7 @@ MODULOS = {
         "icono": "🏠",
         "descripcion": "Resumen general de la plataforma"
     },
-    "Captura": {
+    "Chatbot": {
         "icono": "📋",
         "descripcion": "Registro de información clínica"
     },

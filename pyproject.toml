@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proyecto-hce-mvp"
+version = "2.1.0"
+description = "Plataforma de Historia Clínica Electrónica Interoperable con Chatbot Predictivo para llevar medicina a zonas apartadas."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "JASONHERO", email = "it.afiliamos@gmail.com" }
+]
+maintainers = [
+  { name = "JASONHERO", email = "it.afiliamos@gmail.com" }
+]
+keywords = ["salud", "hce", "streamlit", "chatbot", "iot", "lora", "ia"]
+dependencies = [
+  "streamlit",
+  "pandas"
+]
+
+[project.urls]
+Homepage = "https://github.com/itafiliamos-debug/Proyecto-HCE-MVP"
+Repository = "https://github.com"

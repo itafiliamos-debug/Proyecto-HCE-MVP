@@ -1,6 +1,18 @@
 
 import streamlit as st
 
+
+# ==========================================
+# CONFIGURACIÓN GENERAL
+# ==========================================
+
+st.set_page_config(
+    page_title="Plataforma HCE - MVP",
+    page_icon="🏥",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
 # ==========================================
 # IMPORTACIÓN DE ESTILOS Y ESTRUCTURA
 # ==========================================
@@ -21,18 +33,6 @@ from src.chatbot.chatbot import (
 from src.persistencia import inicializar_bd
 from src.procesamiento.procesamiento import render_procesamiento
 from src.visualizacion.dashboard import render_dashboard
-
-# ==========================================
-# CONFIGURACIÓN GENERAL
-# ==========================================
-
-st.set_page_config(
-    page_title="Plataforma HCE - MVP",
-    page_icon="🏥",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
 
 # ==========================================
 # NAVEGACIÓN DESDE LAS TARJETAS
@@ -71,7 +71,7 @@ def render_inicio():
 
     modulos = [
         {
-            "nombre": "Captura",
+            "nombre": "Chat",
             "descripcion": "Registro de información clínica.",
             "destino": "Captura",
             "clave": "captura"
@@ -123,7 +123,7 @@ def render_inicio():
         "Este sistema corresponde a un prototipo académico MVP. "
         "Los registros y resultados son simulados y no deben utilizarse "
         "para tomar decisiones clínicas reales."
-        "Versión 2.1.0 - 2026"
+        "Versión 2.1.0 - 2026 | Desarrollado por **JASONHERO**"
     )
 
 
@@ -141,6 +141,10 @@ def main():
         return
 
     opcion = render_layout()
+
+    # Firma en la parte inferior de la barra lateral
+    st.sidebar.markdown("---")
+    st.sidebar.caption("Desarrollado por **JASONHERO** • v2.1.0")
 
     if opcion == "Inicio":
 

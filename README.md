@@ -1,4 +1,11 @@
 
+## 👨‍💻 Desarrollado por
+
+**JASONHERO**
+**Jeisson Ariza**
+*Desarrollador de Software*
+* **GitHub:** [@JASONHERO](https://github.com/itafiliamos-debug)
+
 # Plataforma HCE - MVP
 
 ## Historia Clínica Electrónica Interoperable
