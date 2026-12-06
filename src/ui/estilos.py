@@ -188,7 +188,7 @@ def aplicar_estilos_generales():
         transition: all 0.3s ease;
     }
 
-    div[class*="st-key-inicio_tarjeta_captura"] .stButton > button::before {
+    div[class*="st-key-inicio_tarjeta_chatbot"] .stButton > button::before {
         content: "📋";
     }
 
@@ -366,7 +366,7 @@ def aplicar_estilos_generales():
         opacity: 0.10;
         filter: grayscale(15%);
 
-        z-index: -1;
+        z-index: 0;
         pointer-events: none;
 
         transition: all 0.3s ease;
@@ -374,7 +374,7 @@ def aplicar_estilos_generales():
 
     /* Icono de captura */
 
-    div[class*="st-key-inicio_tarjeta_captura"] .stButton button::before {
+    div[class*="st-key-inicio_tarjeta_chatbot"] .stButton button::before {
         content: "📋";
     }
 

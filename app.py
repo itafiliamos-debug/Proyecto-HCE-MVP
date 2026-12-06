@@ -30,7 +30,7 @@ from src.chatbot.chatbot import (
     render_chatbot,
     ejecutar_chatbot
 )
-from src.persistencia import inicializar_bd
+from src.persistencia.conexion import inicializar_bd
 from src.procesamiento.procesamiento import render_procesamiento
 from src.visualizacion.dashboard import render_dashboard
 
@@ -71,10 +71,10 @@ def render_inicio():
 
     modulos = [
         {
-            "nombre": "Chat",
+            "nombre": "Chatbot",
             "descripcion": "Registro de información clínica.",
-            "destino": "Captura",
-            "clave": "captura"
+            "destino": "Chatbot",
+            "clave": "chatbot"
         },
         {
             "nombre": "Comunicación IoT",
@@ -150,7 +150,7 @@ def main():
 
         render_inicio()
 
-    elif opcion == "Captura":
+    elif opcion == "Chatbot":
 
         tipo_captura = st.radio(
             "Selecciona el tipo de captura",
